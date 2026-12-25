@@ -14,7 +14,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -22,43 +21,25 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.lifecycle.viewmodel.compose.viewModel
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContent { ProductApp()}
+        setContent { ProductApp() }
     }
 }
 
 data class Product(val name: String, val price: Double)
 
-fun updatePrice(products: MutableList<Product>, target: Product, newPrice: Double) {
-    val index = products.indexOf(target)
-    if (index != -1) {
-        products[index] = target.copy(price = newPrice)
-    }
-}
-
 @Composable
-fun ProductApp() {
-    val products = remember {
-        mutableStateListOf<Product>().apply {
-            addAll(listOf(
-                Product("Lait", 4.0),
-                Product("Pain", 1.0),
-                Product("Café", 3.5)
-            ))
-            addAll(List(30) { i -> Product("Produit ${i + 1}", (i + 1) * 10.0) })
-        }
-    }
+fun ProductApp(viewModel: ProductViewModel = viewModel()) {
+    val products = viewModel.products
+    val filtered = viewModel.filtered
     var name by remember { mutableStateOf("") }
     var price by remember { mutableStateOf("") }
-    var query by remember { mutableStateOf("") }
     var editing by remember { mutableStateOf<Product?>(null) }
     var newPrice by remember { mutableStateOf("") }
-
-    val q = query.trim()
-    val filtered = products.filter { it.name.contains(q, ignoreCase = true) }
 
     Column(modifier = Modifier.padding(top = 50.dp, start = 15.dp, end = 15.dp)) {
         OutlinedTextField(
@@ -77,7 +58,7 @@ fun ProductApp() {
         Button(onClick = {
             val p = price.toDoubleOrNull()
             if (name.isNotBlank() && p != null && p > 0) {
-                products.add(Product(name.trim(), p))
+                viewModel.addProduct(name, p)
                 name = ""
                 price = ""
             }
@@ -88,8 +69,8 @@ fun ProductApp() {
         Text("Nombre de produits : ${products.size}")
 
         OutlinedTextField(
-            value = query,
-            onValueChange = { query = it },
+            value = viewModel.query,
+            onValueChange = { viewModel.onQueryChange(it) },
             label = { Text("Rechercher un produit") },
             modifier = Modifier.fillMaxWidth()
         )
@@ -109,7 +90,7 @@ fun ProductApp() {
                 Button(onClick = {
                     val p = newPrice.toDoubleOrNull()
                     if (p != null && p > 0) {
-                        updatePrice(products, selected, p)
+                        viewModel.updatePrice(selected, p)
                         editing = null
                     }
                 }) {
@@ -138,7 +119,7 @@ fun ProductApp() {
                     }) {
                         Text("Modifier")
                     }
-                    Button(onClick = { products.remove(product) }) {
+                    Button(onClick = { viewModel.removeProduct(product) }) {
                         Text("Supprimer")
                     }
                 }
