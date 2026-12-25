@@ -3,7 +3,6 @@ package com.example.applicationelbadaoui
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -20,12 +19,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.compose.foundation.clickable
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import java.util.UUID
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -34,7 +32,11 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-data class Product(val name: String, val price: Double)
+data class Product(
+    val name: String,
+    val price: Double,
+    val id: String = UUID.randomUUID().toString()
+)
 
 @Composable
 fun ProductList(
@@ -110,26 +112,16 @@ fun ProductList(
         }
 
         LazyColumn {
-            items(filtered) { product ->
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        "${product.name} : ${product.price} MAD",
-                        modifier = Modifier.weight(1f).clickable { onProductClick(product) }
-                    )
-                    Button(onClick = {
+            items(filtered, key = { it.id }) { product ->
+                ProductItem(
+                    product = product,
+                    onClick = { onProductClick(product) },
+                    onEdit = {
                         editing = product
                         newPrice = product.price.toString()
-                    }) {
-                        Text("Modifier")
-                    }
-                    Button(onClick = { viewModel.removeProduct(product) }) {
-                        Text("Supprimer")
-                    }
-                }
+                    },
+                    onDelete = { viewModel.removeProduct(product) }
+                )
             }
         }
     }
@@ -144,13 +136,13 @@ fun ProductApp(viewModel: ProductViewModel = viewModel()) {
             ProductList(
                 viewModel = viewModel,
                 onProductClick = { product ->
-                    navController.navigate("product/${product.name}")
+                    navController.navigate("product/${product.id}")
                 }
             )
         }
-        composable("product/{name}") { backStackEntry ->
-            val name = backStackEntry.arguments?.getString("name")
-            val product = viewModel.products.find { it.name == name }
+        composable("product/{id}") { backStackEntry ->
+            val id = backStackEntry.arguments?.getString("id")
+            val product = viewModel.products.find { it.id == id }
             if (product != null) {
                 ProductDetail(
                     product = product,
