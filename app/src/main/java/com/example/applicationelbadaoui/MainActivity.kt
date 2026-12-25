@@ -54,6 +54,8 @@ fun ProductApp() {
     var name by remember { mutableStateOf("") }
     var price by remember { mutableStateOf("") }
     var query by remember { mutableStateOf("") }
+    var editing by remember { mutableStateOf<Product?>(null) }
+    var newPrice by remember { mutableStateOf("") }
 
     val q = query.trim()
     val filtered = products.filter { it.name.contains(q, ignoreCase = true) }
@@ -102,6 +104,12 @@ fun ProductApp() {
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text("${product.name} : ${product.price} MAD")
+                    Button(onClick = {
+                        editing = product
+                        newPrice = product.price.toString()
+                    }) {
+                        Text("Modifier")
+                    }
                     Button(onClick = { products.remove(product) }) {
                         Text("Supprimer")
                     }
