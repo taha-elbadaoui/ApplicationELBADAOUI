@@ -96,6 +96,31 @@ fun ProductApp() {
         if (filtered.isEmpty()) {
             Text("Aucun produit ne correspond")
         }
+        val selected = editing
+        if (selected != null) {
+            Text("Modifier : ${selected.name}")
+            OutlinedTextField(
+                value = newPrice,
+                onValueChange = { newPrice = it },
+                label = { Text("Nouveau prix (MAD)") },
+                modifier = Modifier.fillMaxWidth()
+            )
+            Row {
+                Button(onClick = {
+                    val p = newPrice.toDoubleOrNull()
+                    if (p != null && p > 0) {
+                        updatePrice(products, selected, p)
+                        editing = null
+                    }
+                }) {
+                    Text("Enregistrer")
+                }
+                Button(onClick = { editing = null }) {
+                    Text("Annuler")
+                }
+            }
+        }
+
         LazyColumn {
             items(filtered) { product ->
                 Row(
