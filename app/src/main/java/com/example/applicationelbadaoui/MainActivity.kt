@@ -32,6 +32,13 @@ class MainActivity : ComponentActivity() {
 
 data class Product(val name: String, val price: Double)
 
+fun updatePrice(products: MutableList<Product>, target: Product, newPrice: Double) {
+    val index = products.indexOf(target)
+    if (index != -1) {
+        products[index] = target.copy(price = newPrice)
+    }
+}
+
 @Composable
 fun ProductApp() {
     val products = remember {
@@ -47,6 +54,8 @@ fun ProductApp() {
     var name by remember { mutableStateOf("") }
     var price by remember { mutableStateOf("") }
     var query by remember { mutableStateOf("") }
+    var editing by remember { mutableStateOf<Product?>(null) }
+    var newPrice by remember { mutableStateOf("") }
 
     val q = query.trim()
     val filtered = products.filter { it.name.contains(q, ignoreCase = true) }
@@ -87,6 +96,31 @@ fun ProductApp() {
         if (filtered.isEmpty()) {
             Text("Aucun produit ne correspond")
         }
+        val selected = editing
+        if (selected != null) {
+            Text("Modifier : ${selected.name}")
+            OutlinedTextField(
+                value = newPrice,
+                onValueChange = { newPrice = it },
+                label = { Text("Nouveau prix (MAD)") },
+                modifier = Modifier.fillMaxWidth()
+            )
+            Row {
+                Button(onClick = {
+                    val p = newPrice.toDoubleOrNull()
+                    if (p != null && p > 0) {
+                        updatePrice(products, selected, p)
+                        editing = null
+                    }
+                }) {
+                    Text("Enregistrer")
+                }
+                Button(onClick = { editing = null }) {
+                    Text("Annuler")
+                }
+            }
+        }
+
         LazyColumn {
             items(filtered) { product ->
                 Row(
@@ -94,7 +128,16 @@ fun ProductApp() {
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text("${product.name} : ${product.price} MAD")
+                    Text(
+                        "${product.name} : ${product.price} MAD",
+                        modifier = Modifier.weight(1f)
+                    )
+                    Button(onClick = {
+                        editing = product
+                        newPrice = product.price.toString()
+                    }) {
+                        Text("Modifier")
+                    }
                     Button(onClick = { products.remove(product) }) {
                         Text("Supprimer")
                     }
