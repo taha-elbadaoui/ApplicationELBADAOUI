@@ -128,7 +128,10 @@ fun ProductApp() {
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text("${product.name} : ${product.price} MAD")
+                    Text(
+                        "${product.name} : ${product.price} MAD",
+                        modifier = Modifier.weight(1f)
+                    )
                     Button(onClick = {
                         editing = product
                         newPrice = product.price.toString()
