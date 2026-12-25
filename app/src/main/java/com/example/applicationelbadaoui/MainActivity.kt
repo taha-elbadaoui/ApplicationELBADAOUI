@@ -32,6 +32,13 @@ class MainActivity : ComponentActivity() {
 
 data class Product(val name: String, val price: Double)
 
+fun updatePrice(products: MutableList<Product>, target: Product, newPrice: Double) {
+    val index = products.indexOf(target)
+    if (index != -1) {
+        products[index] = target.copy(price = newPrice)
+    }
+}
+
 @Composable
 fun ProductApp() {
     val products = remember {
